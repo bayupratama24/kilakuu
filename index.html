@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <link rel="icon" type="https://i.imageupload.app/497023866a8e805eee59.jpeg" href="https://i.imageupload.app/497023866a8e805eee59.jpeg">
+  <link rel="shortcut icon" href="https://i.imageupload.app/497023866a8e805eee59.jpeg" type="https://i.imageupload.app/497023866a8e805eee59.jpeg>
+</head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BYFinance - Catatan Keuangan</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#000000;color:#e5e7eb;min-height:100vh}
+
+/* Gaya Layar Masuk Sandi */
+#lockScreen{position:fixed;inset:0;background:linear-gradient(rgba(5,8,17,0.55),rgba(5,8,17,0.55)),url("https://imgh.in/host/yts35w") center/cover no-repeat;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
+.lock-box{width:100%;max-width:360px;background:linear-gradient(160deg,rgba(120,0,15,0.55),rgba(15,10,18,0.85));backdrop-filter:blur(10px);border:1px solid rgba(255,40,40,0.5);border-radius:14px;padding:26px;text-align:center;box-shadow:0 0 30px rgba(255,0,0,0.3),inset 0 1px 0 rgba(255,100,100,0.25)}
+.lock-box h3{font-size:22px;margin-bottom:8px;color:#ffffff}
+.lock-box p{font-size:13px;color:#94a3b8;margin-bottom:18px}
+.lock-box input{margin-bottom:12px;text-align:center;font-size:16px;letter-spacing:2px}
+.lock-box button{width:100%}
+.lock-error{color:#f87171;font-size:12px;min-height:18px;margin-bottom:10px}
+.app-locked{overflow:hidden}
+.app-locked #appContent{filter:blur(8px);pointer-events:none;user-select:none}
+
+header{padding:22px 7%;background:#111b2e;border-bottom:1px solid #26344b;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{font-size:23px;font-weight:bold;color:#FF0000}.logo span{color:white}
+header small{color:#94a3b8}
+.header-right{display:flex;align-items:center;gap:10px}
+.container{max-width:1150px;margin:auto;padding:30px 20px}
+h2{font-size:34px;margin-bottom:8px;text-align:center}.subtitle{color:#94a3b8;font-size:15px;margin-bottom:25px;text-align:center}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:30px}
+.card{background:#172338;padding:20px;border-radius:13px;border:1px solid #263850}
+.card p{color:#94a3b8;font-size:13px;margin-bottom:13px}.card h3{font-size:23px}
+.green{color:#FF0000}.red{color:#FF0000}.blue{color:#FF0000}.orange{color:#FF0000}
+.section{background:#172338;border:1px solid #263850;padding:22px;border-radius:13px;margin-bottom:22px}
+.section h3{margin-bottom:18px}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.full-span{grid-column:1 / -1}
+.field-label{display:block;font-size:12px;color:#94a3b8;margin-bottom:6px}
+input,select{width:100%;padding:13px;background:#0b1425;border:1px solid #334155;border-radius:8px;color:white;outline:none}
+input[type="file"]{padding:10px;font-size:13px}
+input:focus,select:focus{border-color:#FF0000}
+
+/* Efek Tombol Saat Diarahkan & Ditekan */
+button{border:0;padding:12px 17px;border-radius:8px;cursor:pointer;font-weight:bold;transition:transform 0.15s ease,box-shadow 0.2s ease,filter 0.2s ease}
+button:hover{transform:translateY(-2px);filter:brightness(1.1)}
+button:active{transform:scale(0.94) translateY(0)}
+
+.primary{background:#FF0000;color:white}
+.primary:hover{box-shadow:0 6px 20px rgba(255,0,0,0.45)}
+.success{background:#15803d;color:white}
+.success:hover{box-shadow:0 4px 14px rgba(21,128,61,0.45)}
+.danger{background:#be123c;color:white}
+.danger:hover{box-shadow:0 4px 14px rgba(190,18,60,0.45)}
+.muted{background:#334155;color:white}
+
+.form-actions{margin-top:15px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tabs button{background:#26364d;color:#cbd5e1}
+.tabs button.active{background:#FF0000;color:white;box-shadow:0 4px 15px rgba(255,0,0,0.4)}
+
+table{width:100%;border-collapse:collapse;min-width:720px}
+th,td{padding:14px 12px;text-align:left;border-bottom:1px solid #334155;font-size:13px;vertical-align:middle}
+th{color:#94a3b8}.status{padding:6px 9px;border-radius:20px;font-size:11px}
+.paid{background:#14532d;color:#86efac}.unpaid{background:#713f12;color:#fde68a}
+.empty{text-align:center;padding:25px;color:#94a3b8}.table-wrap{overflow-x:auto}
+.small-btn{padding:7px 10px;font-size:11px;margin:2px}
+.bukti-thumb{width:46px;height:46px;object-fit:cover;border-radius:6px;border:1px solid #475569;cursor:pointer;vertical-align:middle;margin-right:6px}
+.no-bukti{color:#64748b;font-size:12px}
+
+/* Modal Lihat Bukti Transfer */
+#buktiModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:10000;align-items:center;justify-content:center;padding:20px}
+#buktiModal.open{display:flex}
+.modal-card{background:#172338;border:1px solid rgba(255,40,40,0.5);border-radius:14px;padding:20px;max-width:520px;width:100%;text-align:center;box-shadow:0 0 35px rgba(255,0,0,0.35)}
+.modal-card img{max-width:100%;max-height:70vh;border-radius:10px;margin:14px 0;border:1px solid #334155}
+.modal-judul{font-size:15px;font-weight:bold;color:#f8fafc}
+
+footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
+@media(max-width:750px){.cards{grid-template-columns:repeat(2,1fr)}.container{padding:20px 13px}header{padding:18px}.form-grid{grid-template-columns:1fr}.full-span{grid-column:auto}h2{font-size:26px}}
+@media(max-width:380px){.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="app-locked">
+
+<!-- Menu Masuk Sandi -->
+<div id="lockScreen">
+  <form class="lock-box" onsubmit="bukaAkses(event)">
+    <div class="logo" style="margin-bottom:10px">BY<span>FINANCE.</span></div>
+    <h3>Masukkan Sandi</h3>
+    <p>Akses catatan keuangan dikunci.</p>
+    <input id="inputSandi" type="password" placeholder="Ketik sandi..." autocomplete="current-password" required>
+    <div class="lock-error" id="pesanError"></div>
+    <button type="submit" class="primary">Masuk</button>
+  </form>
+</div>
+
+<!-- Modal Preview Bukti Transfer -->
+<div id="buktiModal" onclick="tutupModal(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-judul" id="judulBukti">Bukti Transfer</div>
+    <img id="gambarBuktiModal" src="" alt="Bukti Transfer">
+    <div>
+      <button type="button" class="muted small-btn" onclick="tutupModal()">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<div id="appContent">
+<header>
+  <div class="logo">BY<span>FINANCE.</span></div>
+  <div class="header-right">
+    <small>Catatan Keuangan DANA</small>
+    <button type="button" class="muted small-btn" onclick="kunciUlang()">Kunci</button>
+  </div>
+</header>
+<div class="container">
+<h2>KEUANGAN DANA SAYA</h2>
+<p class="subtitle">SANTAI PASTI AMAN DONG.</p>
+<div class="cards">
+ <div class="card"><p>TOTAL SALDO</p><h3 class="blue" id="saldo">Rp0</h3></div>
+ <div class="card"><p>TOTAL PEMASUKAN</p><h3 class="green" id="masuk">Rp0</h3></div>
+ <div class="card"><p>TOTAL PENGELUARAN</p><h3 class="red" id="keluar">Rp0</h3></div>
+ <div class="card"><p>TAGIHAN YANG DI BAYAR</p><h3 class="orange" id="tagihan">Rp0</h3></div>
+</div>
+<div class="section">
+<h3>Tambah Catatan Keuangan</h3>
+<div class="form-grid">
+ <select id="jenis"><option value="masuk">Uang Masuk</option><option value="keluar">Uang Keluar</option></select>
+ <input id="nominal" type="text" inputmode="numeric" placeholder="Nominal (contoh: 500.000)">
+ <input id="keterangan" placeholder="Keterangan transaksi">
+ <input id="tanggal" type="date">
+ <div class="full-span">
+   <label class="field-label" for="buktiTransfer">Bukti Transfer / Struk (Opsional, format gambar)</label>
+   <input id="buktiTransfer" type="file" accept="image/*">
+ </div>
+</div>
+<div class="form-actions"><button type="button" class="primary" onclick="tambahTransaksi()">+ Simpan Transaksi</button></div>
+</div>
+<div class="section">
+<h3>Catat Tagihan</h3>
+<div class="form-grid">
+ <input id="namaTagihan" placeholder="Nama tagihan (contoh: Internet)">
+ <input id="jumlahTagihan" type="text" inputmode="numeric" placeholder="Jumlah tagihan (contoh: 250.000)">
+ <input id="jatuhTempo" type="date">
+ <select id="statusTagihan"><option value="Belum Dibayar">Belum Dibayar</option><option value="Sudah Dibayar">Sudah Dibayar</option></select>
+</div>
+<div class="form-actions"><button type="button" class="primary" onclick="tambahTagihan()">+ Simpan Tagihan</button></div>
+</div>
+<div class="section">
+<h3>Riwayat Keuangan</h3>
+<div class="tabs">
+ <button type="button" class="active" onclick="filterTransaksi('semua',this)">Semua</button>
+ <button type="button" onclick="filterTransaksi('masuk',this)">Pemasukan</button>
+ <button type="button" onclick="filterTransaksi('keluar',this)">Pengeluaran</button>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Jenis</th><th>Nominal</th><th>Bukti</th><th>Aksi</th></tr></thead><tbody id="daftarTransaksi"></tbody></table></div>
+</div>
+<div class="section">
+<h3>Daftar Tagihan</h3>
+<div class="table-wrap"><table><thead><tr><th>Nama</th><th>Jatuh Tempo</th><th>Nominal</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="daftarTagihan"></tbody></table></div>
+</div>
+</div>
+<footer>MYFINANCE © 2026 - Catatan Keuangan Pribadi</footer>
+</div>
+
+<script>
+const SANDI_BENAR = "bayuganteng"; // Ganti sandi sesuai keinginan Anda
+const KEY_SESI = "byfinance_unlocked";
+
+function bukaAkses(e){
+  e.preventDefault();
+  const input = document.getElementById("inputSandi");
+  const errorEl = document.getElementById("pesanError");
+  if(input.value === SANDI_BENAR){
+    sessionStorage.setItem(KEY_SESI, "1");
+    errorEl.textContent = "";
+    input.value = "";
+    terapkanStatusKunci(false);
+  } else {
+    errorEl.textContent = "Sandi salah. Silakan coba lagi jangan bodoh kali.";
+    input.select();
+  }
+}
+
+function kunciUlang(){
+  sessionStorage.removeItem(KEY_SESI);
+  terapkanStatusKunci(true);
+}
+
+function terapkanStatusKunci(terkunci){
+  const lockScreen = document.getElementById("lockScreen");
+  if(terkunci){
+    document.body.classList.add("app-locked");
+    lockScreen.style.display = "flex";
+    setTimeout(() => document.getElementById("inputSandi").focus(), 50);
+  } else {
+    document.body.classList.remove("app-locked");
+    lockScreen.style.display = "none";
+  }
+}
+
+terapkanStatusKunci(sessionStorage.getItem(KEY_SESI) !== "1");
+
+let transaksi=JSON.parse(localStorage.getItem("transaksi"))||[];
+let tagihanData=JSON.parse(localStorage.getItem("tagihanData"))||[];
+let filterAktif="semua";
+
+function formatInputRibuan(el){
+ let angkaBersih=el.value.replace(/\D/g,"");
+ if(!angkaBersih){el.value="";return}
+ el.value=Number(angkaBersih).toLocaleString("id-ID")
+}
+function ambilAngkaMurni(nilai){return Number(String(nilai).replace(/\D/g,""))}
+
+document.getElementById("nominal").addEventListener("input",function(){formatInputRibuan(this)});
+document.getElementById("jumlahTagihan").addEventListener("input",function(){formatInputRibuan(this)});
+
+function prosesGambarBukti(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = function(event){
+      const img = new Image();
+      img.onload = function(){
+        const maxLebar = 640;
+        let lebar = img.width;
+        let tinggi = img.height;
+        if(lebar > maxLebar){
+          tinggi = Math.round((tinggi * maxLebar) / lebar);
+          lebar = maxLebar;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = lebar;
+        canvas.height = tinggi;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, lebar, tinggi);
+        resolve(canvas.toDataURL("image/jpeg", 0.72));
+      };
+      img.onerror = reject;
+      img.src = event.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function rupiah(angka){return "Rp"+Number(angka).toLocaleString("id-ID")}
+function simpan(){
+  try{
+    localStorage.setItem("transaksi",JSON.stringify(transaksi));
+    localStorage.setItem("tagihanData",JSON.stringify(tagihanData));
+    render();
+  }catch(err){
+    alert("Penyimpanan browser penuh. Hapus beberapa transaksi lama atau bukti gambarnya.");
+  }
+}
+
+async function tambahTransaksi(){
+ let jenis=document.getElementById("jenis").value;
+ let nominal=ambilAngkaMurni(document.getElementById("nominal").value);
+ let ket=document.getElementById("keterangan").value.trim();
+ let tanggal=document.getElementById("tanggal").value;
+ let fileInput=document.getElementById("buktiTransfer");
+ if(!nominal||nominal<=0||!ket||!tanggal){alert("Lengkapi semua data transaksi!");return}
+
+ let bukti="";
+ if(fileInput.files && fileInput.files[0]){
+   try{
+     bukti = await prosesGambarBukti(fileInput.files[0]);
+   }catch(e){
+     alert("Gagal memproses gambar bukti transfer.");
+     return;
+   }
+ }
+
+ transaksi.unshift({id:Date.now(),jenis,nominal,ket,tanggal,bukti});
+ document.getElementById("nominal").value="";
+ document.getElementById("keterangan").value="";
+ fileInput.value="";
+ simpan();
+}
+
+function lihatBukti(id){
+  let item = transaksi.find(t => t.id === id);
+  if(!item || !item.bukti) return;
+  document.getElementById("judulBukti").textContent = `Bukti: ${item.ket} (${rupiah(item.nominal)})`;
+  document.getElementById("gambarBuktiModal").src = item.bukti;
+  document.getElementById("buktiModal").classList.add("open");
+}
+
+function tutupModal(){
+  document.getElementById("buktiModal").classList.remove("open");
+  document.getElementById("gambarBuktiModal").src = "";
+}
+
+function tambahTagihan(){
+ let nama=document.getElementById("namaTagihan").value.trim(),nominal=ambilAngkaMurni(document.getElementById("jumlahTagihan").value),tempo=document.getElementById("jatuhTempo").value,status=document.getElementById("statusTagihan").value;
+ if(!nama||nominal<=0||!tempo){alert("Lengkapi semua data tagihan!");return}
+ tagihanData.unshift({id:Date.now(),nama,nominal,tempo,status});
+ document.getElementById("namaTagihan").value="";document.getElementById("jumlahTagihan").value="";simpan()
+}
+function hapusTransaksi(id){if(confirm("Hapus transaksi ini?")){transaksi=transaksi.filter(t=>t.id!==id);simpan()}}
+function hapusTagihan(id){if(confirm("Hapus tagihan ini?")){tagihanData=tagihanData.filter(t=>t.id!==id);simpan()}}
+function ubahStatus(id){let t=tagihanData.find(t=>t.id===id);if(!t)return;t.status=t.status==="Sudah Dibayar"?"Belum Dibayar":"Sudah Dibayar";simpan()}
+function filterTransaksi(filter,tombol){filterAktif=filter;document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));tombol.classList.add("active");renderTransaksi()}
+function render(){
+ let totalMasuk=transaksi.filter(t=>t.jenis==="masuk").reduce((a,t)=>a+t.nominal,0);
+ let totalKeluar=transaksi.filter(t=>t.jenis==="keluar").reduce((a,t)=>a+t.nominal,0);
+ let totalTagihan=tagihanData.filter(t=>t.status==="Belum Dibayar").reduce((a,t)=>a+t.nominal,0);
+ document.getElementById("masuk").textContent=rupiah(totalMasuk);
+ document.getElementById("keluar").textContent=rupiah(totalKeluar);
+ document.getElementById("saldo").textContent=rupiah(totalMasuk-totalKeluar);
+ document.getElementById("tagihan").textContent=rupiah(totalTagihan);
+ renderTransaksi();renderTagihan()
+}
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderTransaksi(){
+ let data=transaksi.filter(t=>filterAktif==="semua"||t.jenis===filterAktif);
+ document.getElementById("daftarTransaksi").innerHTML=data.length?data.map(t=>{
+   let kolomBukti = t.bukti
+     ? `<img src="${t.bukti}" class="bukti-thumb" onclick="lihatBukti(${t.id})" alt="Bukti"><button type="button" class="muted small-btn" onclick="lihatBukti(${t.id})">Lihat</button>`
+     : `<span class="no-bukti">-</span>`;
+   return `<tr><td>${escapeHTML(t.tanggal)}</td><td>${escapeHTML(t.ket)}</td><td>${t.jenis==="masuk"?'<span class="green">Masuk</span>':'<span class="red">Keluar</span>'}</td><td>${rupiah(t.nominal)}</td><td>${kolomBukti}</td><td><button type="button" class="danger small-btn" onclick="hapusTransaksi(${t.id})">Hapus</button></td></tr>`;
+ }).join(""):'<tr><td colspan="6" class="empty">Belum ada transaksi.</td></tr>'
+}
+function renderTagihan(){
+ document.getElementById("daftarTagihan").innerHTML=tagihanData.length?tagihanData.map(t=>`<tr><td>${escapeHTML(t.nama)}</td><td>${escapeHTML(t.tempo)}</td><td>${rupiah(t.nominal)}</td><td><span class="status ${t.status==="Sudah Dibayar"?"paid":"unpaid"}">${t.status}</span></td><td><button type="button" class="success small-btn" onclick="ubahStatus(${t.id})">Ubah Status</button><button type="button" class="danger small-btn" onclick="hapusTagihan(${t.id})">Hapus</button></td></tr>`).join(""):'<tr><td colspan="5" class="empty">Belum ada tagihan.</td></tr>'
+}
+document.getElementById("tanggal").value=new Date().toISOString().slice(0,10);
+render();
+</script>
+</body>
+</html>
